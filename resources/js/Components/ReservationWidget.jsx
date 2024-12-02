@@ -15,8 +15,8 @@ export default function ReservationWidget() {
     return (
         <div className="fixed bottom-0 right-0 m-4 rounded-lg bg-blue-500 p-4 text-white shadow-lg transition-all duration-300">
             <div onClick={toggleForm} className="cursor-pointer">
-                <h2 className="font-semibold">Make a Reservation</h2>
-                <p>{isOpen ? 'Close' : 'Open Form'}</p>
+                <h2 className="font-semibold">Book a table</h2>
+                <p>{isOpen ? 'Close' : ''}</p>
             </div>
             {isOpen && (
                 <div className="mt-4 rounded-md bg-white p-4 text-gray-900 shadow-md">
