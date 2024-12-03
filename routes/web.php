@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MenucardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +11,8 @@ Route::get('/', function () {
     return Inertia::render('Home');
 });
 
+
+Route::get('/menu', [MenucardController::class, 'index'])->name('menu.index');
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
