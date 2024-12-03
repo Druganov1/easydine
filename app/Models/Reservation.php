@@ -10,7 +10,7 @@ class Reservation extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'name', 'guest_count', 'time_slot', 'date'];
+    protected $fillable = ['user_id', 'first_name', 'last_name', 'email', 'phone', 'guest_count', 'time_slot', 'date'];
 
     public function user()
     {

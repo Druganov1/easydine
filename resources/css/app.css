@@ -1,3 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.react-datepicker-wrapper {
+    width: 100%; /* Ensure the wrapper takes full width */
+}
+
+.react-datepicker__input-container {
+    width: 100%; /* Ensure the input container takes full width */
+}
