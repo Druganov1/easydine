@@ -4,15 +4,11 @@ import { Head, usePage } from '@inertiajs/react';
 export default function Menu() {
     const menuCategories = usePage().props.menuCategories;
 
-    menuCategories.forEach((element) => {
-        console.log(element.menuItems);
-    });
-
     return (
         <FrontendShell>
             <Head title="Menu" />
 
-            <section className="container mx-auto flex min-h-screen items-center justify-center">
+            <section className="container mx-auto mt-40 flex min-h-screen items-center justify-center p-4">
                 <div className="flex w-2/4 flex-col space-y-3">
                     {menuCategories.map((category) => (
                         <div key={category.id} className="mb-6">
@@ -27,11 +23,11 @@ export default function Menu() {
 
                             {/* Menu Items */}
                             <div className="mt-4 space-y-4">
-                                {category.menuItems.length > 0 ? (
-                                    category.menuItems.map((menuItem) => (
+                                {category.menu_items.length > 0 ? (
+                                    category.menu_items.map((menuItem) => (
                                         <div
                                             key={menuItem.id}
-                                            className="flex items-center justify-between space-y-1 border-b pb-4"
+                                            className="flex items-center justify-between space-y-1 border-b border-dashed border-slate-300 pb-4"
                                         >
                                             <div>
                                                 <p className="text-lg font-semibold text-gray-700">
@@ -43,8 +39,7 @@ export default function Menu() {
                                             </div>
                                             <div className="flex items-center justify-center">
                                                 <p className="text-lg font-semibold text-gray-700">
-                                                    €{' '}
-                                                    {menuItem.price.toFixed(2)}
+                                                    € {menuItem.price}
                                                 </p>
                                             </div>
                                         </div>

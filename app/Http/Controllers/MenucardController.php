@@ -13,9 +13,8 @@ class MenucardController extends Controller
 
     public function index()
     {
-        $menuCategories = MenuCategory::all();
+        $menuCategories = MenuCategory::with('menuItems')->get();
 
-        dd($menuCategories[1]->menuItems);
         return Inertia::render('Menu', [
             'menuCategories' => $menuCategories
         ]);

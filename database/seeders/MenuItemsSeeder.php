@@ -94,7 +94,7 @@ class MenuItemsSeeder extends Seeder
                 'name' => 'Margherita Pizza',
                 'description' => 'Traditionele pizza met tomatensaus, mozzarella en basilicum.',
                 'contains_alcohol' => false,
-                'price' => 8.50,
+                'price' => 29.99,
                 'category_id' => 11, // Hoofdgerechten
                 'created_at' => $now,
                 'updated_at' => $now,
