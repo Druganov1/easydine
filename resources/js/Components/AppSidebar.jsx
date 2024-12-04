@@ -29,7 +29,7 @@ export default function AppSidebar() {
                             <SideBarNavButton
                                 name="Bestellingen"
                                 icon="lets-icons:order"
-                                href="#"
+                                href={route('kitchen')}
                             />
                         )}
                         {checkRole('bartenders') && (
