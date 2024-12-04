@@ -1,19 +1,23 @@
+import { Link } from "@inertiajs/react";
+
+
+
 export default function NavBar() {
     return (
         <>
             <nav className="flex justify-around gap-10 p-4 tracking-widest text-white">
-                <a
-                    href="#"
+            <Link
+                    href="/"
                     className="text-black transition-transform duration-200 ease-in-out hover:scale-105"
                 >
                     Home
-                </a>
-                <a
-                    href="#"
+                    </Link>
+                <Link
+                    href={route('menu.index')}
                     className="text-black transition-transform duration-200 ease-in-out hover:scale-105"
                 >
-                    About
-                </a>
+                    Menu
+                </Link>
                 <a
                     href="#"
                     className="text-black transition-transform duration-200 ease-in-out hover:scale-105"

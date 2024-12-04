@@ -1,6 +1,6 @@
 import PrimaryButton from '@/Components/PrimaryButton';
 import FrontendShell from '@/Layouts/FrontendShell';
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 export default function Home() {
     return (
@@ -28,8 +28,11 @@ export default function Home() {
                         </p>
                     </div>
                     <div className="flex gap-5">
-                        <PrimaryButton className="px-10 py-5">
-                            Bekijk menu
+                        <PrimaryButton role='link' href={route('menu.index')} className="px-10 py-5">
+                        
+                        Bekijk menu
+
+                  
                         </PrimaryButton>
                         <PrimaryButton className="px-10 py-5">
                             Reserveer nu

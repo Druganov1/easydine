@@ -17,6 +17,10 @@ Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::get('/kitchen', function () {
+    return Inertia::render('Kitchen/KitchenDashboard');
+})->middleware(['auth', 'verified'])->name('kitchen');
+
 
 Route::prefix('api')->group(function () {
 
