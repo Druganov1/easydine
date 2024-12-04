@@ -23,7 +23,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Een heerlijke Italiaanse dessert met mascarpone en cacao.',
                 'contains_alcohol' => false,
                 'price' => 6.50,
-                'category_id' => 9, // Nagerechten
+                'category_id' => 1, // Nagerechten
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -32,7 +32,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Geroosterd brood met tomaten en basilicum.',
                 'contains_alcohol' => false,
                 'price' => 4.75,
-                'category_id' => 10, // Voorgerechten
+                'category_id' => 2, // Voorgerechten
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -41,7 +41,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Perfect gebakken biefstuk met een romige peperroomsaus.',
                 'contains_alcohol' => false,
                 'price' => 18.95,
-                'category_id' => 11, // Hoofdgerechten
+                'category_id' => 3, // Hoofdgerechten
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -50,7 +50,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Een verfrissende frisdrank.',
                 'contains_alcohol' => false,
                 'price' => 2.50,
-                'category_id' => 12, // Frisdranken
+                'category_id' => 4, // Frisdranken
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -59,7 +59,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Een vers gezette kop koffie.',
                 'contains_alcohol' => false,
                 'price' => 2.25,
-                'category_id' => 13, // Warme dranken
+                'category_id' => 5, // Warme dranken
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -68,7 +68,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Een fris en goudgeel bier.',
                 'contains_alcohol' => true,
                 'price' => 3.00,
-                'category_id' => 14, // Bieren
+                'category_id' => 6, // Bieren
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -77,7 +77,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Een droge, volle witte wijn.',
                 'contains_alcohol' => true,
                 'price' => 4.50,
-                'category_id' => 15, // Wijnen
+                'category_id' => 7, // Wijnen
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -86,7 +86,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Klassieke salade met kip, croutons en Parmezaanse kaas.',
                 'contains_alcohol' => false,
                 'price' => 9.95,
-                'category_id' => 16, // Salades
+                'category_id' => 8, // Salades
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -95,7 +95,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Traditionele pizza met tomatensaus, mozzarella en basilicum.',
                 'contains_alcohol' => false,
                 'price' => 29.99,
-                'category_id' => 11, // Hoofdgerechten
+                'category_id' => 3, // Hoofdgerechten
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -104,7 +104,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Pasta met romige saus, spek en Parmezaanse kaas.',
                 'contains_alcohol' => false,
                 'price' => 12.00,
-                'category_id' => 11, // Hoofdgerechten
+                'category_id' => 3, // Hoofdgerechten
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -113,7 +113,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Italiaanse groentesoep met pasta en bonen.',
                 'contains_alcohol' => false,
                 'price' => 5.50,
-                'category_id' => 10, // Voorgerechten
+                'category_id' => 2, // Voorgerechten
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -122,7 +122,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Sterke Italiaanse koffie.',
                 'contains_alcohol' => false,
                 'price' => 2.00,
-                'category_id' => 13, // Warme dranken
+                'category_id' => 5, // Warme dranken
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -131,7 +131,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Verfrissende tonic met een bittere smaak.',
                 'contains_alcohol' => false,
                 'price' => 2.75,
-                'category_id' => 12, // Frisdranken
+                'category_id' => 4, // Frisdranken
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -140,7 +140,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Een zachte, fruitige rode wijn.',
                 'contains_alcohol' => true,
                 'price' => 5.00,
-                'category_id' => 15, // Wijnen
+                'category_id' => 7, // Wijnen
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
@@ -149,7 +149,7 @@ class MenuItemsSeeder extends Seeder
                 'description' => 'Salade met tomaat, mozzarella en basilicum.',
                 'contains_alcohol' => false,
                 'price' => 7.50,
-                'category_id' => 16, // Salades
+                'category_id' => 8, // Salades
                 'created_at' => $now,
                 'updated_at' => $now,
             ]
