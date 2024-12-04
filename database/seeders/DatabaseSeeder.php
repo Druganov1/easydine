@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Database\Seeders\MenuCategorySeeder;
 use Database\Seeders\MenuItemsSeeder;
+use Database\Seeders\PermissionsSeeder;
 
 
 class DatabaseSeeder extends Seeder
@@ -21,11 +22,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             MenuCategorySeeder::class,
             MenuItemsSeeder::class,
+            PermissionsSeeder::class
         ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
     }
 }
