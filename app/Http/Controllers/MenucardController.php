@@ -20,14 +20,7 @@ class MenucardController extends Controller
         ]);
     }
 
-    public function newOrderView()
-    {
-        $menuCategories = MenuCategory::with('menuItems')->get();
 
-        return Inertia::render('Servers/NewOrder', [
-            'menuCategories' => $menuCategories
-        ]);
-    }
 
     public function showMenuPDF()
     {

@@ -1,6 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { router, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 export default function NewOrder() {
     const { props } = usePage();
@@ -8,9 +8,40 @@ export default function NewOrder() {
     const [tableNumber, setTableNumber] = useState('');
     const [menuCategories] = useState(props.menuCategories); // Correctly initialize without destructuring
     const [quantities, setQuantities] = useState({});
+    const [price, setPrice] = useState(0);
+    const [countdown, setCountdown] = useState(5);
+
+    useEffect(() => {
+        if (step === 4) {
+            const timer = setInterval(() => {
+                setCountdown((prev) => {
+                    if (prev === 1) {
+                        clearInterval(timer);
+                        router.visit(route('servers.orders'));
+                    }
+                    return prev - 1;
+                });
+            }, 1000);
+
+            return () => clearInterval(timer);
+        }
+    }, [step]);
 
     const handleNext = () => {
         setStep((prev) => prev + 1);
+    };
+
+    const calculateTotalPrice = (quantities) => {
+        let total = 0;
+
+        menuCategories.forEach((category) => {
+            category.menu_items.forEach((item) => {
+                const quantity = quantities[item.id] || 0;
+                total += item.price * quantity;
+            });
+        });
+
+        return total;
     };
 
     const handlePrev = () => {
@@ -27,20 +58,43 @@ export default function NewOrder() {
             const newQuantity = increment
                 ? currentQuantity + 1
                 : Math.max(currentQuantity - 1, 0);
-            return { ...prev, [itemId]: newQuantity };
+
+            const updatedQuantities = { ...prev, [itemId]: newQuantity };
+
+            // Update the total price dynamically
+            setPrice(calculateTotalPrice(updatedQuantities));
+
+            return updatedQuantities;
         });
     };
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        const orderDetails = Object.entries(quantities).filter(
-            ([_, quantity]) => quantity > 0,
-        );
+        // Format the order details into an array of objects
+        const orderDetails = Object.entries(quantities)
+            .filter(([_, quantity]) => quantity > 0)
+            .map(([itemId, quantity]) => ({ itemId, quantity }));
+
+        axios
+            .post(route('api.orders.create'), {
+                tableNumber,
+                orderDetails,
+                price,
+            })
+            .then((response) => {
+                setStep(4);
+            })
+            .catch((error) => {
+                console.error('Error submitting order:', error);
+            });
+
         console.log(
             'Order submitted for table:',
             tableNumber,
             'with items:',
             orderDetails,
+            'and total price:',
+            price,
         );
     };
 
@@ -48,7 +102,7 @@ export default function NewOrder() {
         <AuthenticatedLayout>
             <div className="container mx-auto p-4">
                 <h2 className="mb-4 text-2xl font-bold">Nieuwe bestelling</h2>
-                {step > 1 && (
+                {step > 1 && step != 4 && (
                     <button
                         className="my-2 rounded-lg bg-black px-2 py-1 text-center text-white transition-all hover:px-4"
                         onClick={handlePrev}
@@ -84,7 +138,7 @@ export default function NewOrder() {
                 )}
 
                 {step === 2 && (
-                    <form onSubmit={handleSubmit}>
+                    <div>
                         {menuCategories.map((category) => (
                             <div
                                 key={category.id}
@@ -149,12 +203,76 @@ export default function NewOrder() {
                             </div>
                         ))}
                         <button
-                            type="submit"
+                            onClick={handleNext}
                             className="mt-4 rounded-md bg-blue-500 px-4 py-2 text-white"
                         >
                             Voeg toe aan bon
                         </button>
-                    </form>
+                    </div>
+                )}
+
+                {step === 3 && (
+                    <div>
+                        <h3 className="mb-4 text-xl font-semibold">
+                            Bestellingsoverzicht
+                        </h3>
+                        <div className="mb-4">
+                            <ul>
+                                {Object.entries(quantities)
+                                    .filter(([_, quantity]) => quantity > 0)
+                                    .map(([itemId, quantity]) => {
+                                        const item = menuCategories
+                                            .flatMap(
+                                                (category) =>
+                                                    category.menu_items,
+                                            )
+                                            .find(
+                                                (item) =>
+                                                    item.id ===
+                                                    parseInt(itemId),
+                                            );
+
+                                        return (
+                                            <li key={itemId} className="mb-2">
+                                                {item
+                                                    ? item.name
+                                                    : 'Onbekend item'}{' '}
+                                                - {quantity}x
+                                            </li>
+                                        );
+                                    })}
+                            </ul>
+                        </div>
+                        <p className="mb-4">
+                            <span className="font-semibold">Tafelnummer:</span>{' '}
+                            {tableNumber}
+                        </p>
+                        <p className="mb-4">
+                            <span className="font-semibold">Totale prijs:</span>{' '}
+                            € {price.toFixed(2)}
+                        </p>
+                        <button
+                            onClick={handleSubmit}
+                            className="rounded-md bg-blue-500 px-4 py-2 text-white"
+                        >
+                            Bevestig bestelling
+                        </button>
+                    </div>
+                )}
+
+                {step === 4 && (
+                    <div>
+                        <h3 className="mb-4 text-xl font-semibold">
+                            Bestelling is geplaatst 🎉
+                        </h3>
+                        <p>
+                            De bestelling is succesvol geplaatst. De keuken zal
+                            de bestelling zo snel mogelijk bereiden.
+                        </p>
+                        <p className="mt-2 italic">
+                            Je wordt teruggestuurd over {countdown} seconden
+                        </p>
+                    </div>
                 )}
             </div>
         </AuthenticatedLayout>

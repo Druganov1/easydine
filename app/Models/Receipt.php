@@ -9,7 +9,7 @@ class Receipt extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['order_id', 'employee_id', 'total_price', 'payment_type', 'paid_at'];
+    protected $fillable = ['employee_id', 'table_id', 'total_price', 'payment_type', 'paid_at'];
 
     public function order()
     {

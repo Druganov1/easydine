@@ -5,6 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\MenuCategory;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\MenuItem;
+use App\Models\Receipt;
+use App\Events\OrderCreated;
 
 
 class DiningController extends Controller
@@ -16,6 +21,64 @@ class DiningController extends Controller
         return Inertia::render('Servers/NewOrder', [
             'menuCategories' => $menuCategories
         ]);
+
+    }
+    public $order;
+
+    public function createNewOrder(Request $request)
+    {
+
+
+        $validated = $request->validate([
+            'tableNumber' => 'required|integer',
+            'orderDetails' => 'required|array',
+            'orderDetails.*.itemId' => 'required|integer|exists:menu_items,id',
+            'orderDetails.*.quantity' => 'required|integer|min:1',
+        ]);
+
+        $receipt = Receipt::where('table_id', $request->tableNumber)
+            ->whereNull('paid_at')
+            ->first();
+
+
+        if (!$receipt) {
+            $receipt = Receipt::create([
+                'table_id' => $request->tableNumber,
+            ]);
+        }
+
+
+        $this->order = Order::create([
+            'table_number' => $request->tableNumber,
+            'total_price' => $request->price,
+            'status' => 'pending',
+            'receipt_id' => $receipt->id,
+        ]);
+
+
+
+        $orderItems = collect($validated['orderDetails'])->map(function ($orderItem) use ($receipt) {
+            return [
+                'order_id' => $this->order->id,
+                'menu_item_id' => $orderItem['itemId'],
+                'quantity' => $orderItem['quantity'],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        })->toArray();
+
+        // Insert all items in a single query
+        OrderItem::insert($orderItems);
+
+        OrderCreated::dispatch([
+            'order' => $this->order,
+        ]);
+
+        return response()->json([
+            'message' => 'Bestelling is geplaatst!',
+            'order' => $this->order,
+            'orderItems' => $orderItems,
+        ], 201);
     }
 
 }

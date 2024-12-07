@@ -43,6 +43,11 @@ Route::prefix('servers')->middleware(['auth', 'verified'])->group(function () {
 Route::prefix('api')->group(function () {
 
     // Reservations API routes
+
+    Route::prefix('orders')->middleware(['auth', 'verified'])->group(function () {
+        Route::post('/create', [DiningController::class, 'createNewOrder'])->name('api.orders.create');
+
+    });
     Route::prefix('reservations')->group(function () {
         Route::post('/create', [ReservationController::class, 'create'])->name('api.reservations.create');
         Route::post('/cancel', function () {
