@@ -5,6 +5,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\DiningController;
 use Inertia\Inertia;
 
 Route::get('/', function () {
@@ -13,13 +14,30 @@ Route::get('/', function () {
 
 
 Route::get('/menu', [MenucardController::class, 'index'])->name('menu.index');
+
+Route::get('/menukaart', [MenucardController::class, 'showMenuPDF'])->name('menu.pdf');
+
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::get('/kitchen', function () {
-    return Inertia::render('Kitchen/KitchenDashboard');
-})->middleware(['auth', 'verified'])->name('kitchen');
+
+
+
+Route::prefix('kitchen')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', function () {
+        return Inertia::render('Kitchen/KitchenDashboard');
+    })->name('kitchen');
+});
+
+Route::prefix('servers')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/orders', function () {
+        return Inertia::render('Servers/Orders');
+    })->name('servers.orders');
+
+    Route::get('/orders/new', [DiningController::class, 'newOrderView'])->name('servers.orders.new');
+});
+
 
 
 Route::prefix('api')->group(function () {

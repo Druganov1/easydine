@@ -9,21 +9,21 @@ export default function AppSidebar() {
     };
 
     return (
-        <aside class="fixed hidden h-screen w-full flex-col content-center bg-[#b66d33] md:flex md:w-2/6 xl:w-1/6">
+        <aside className="fixed hidden h-screen w-full flex-col content-center bg-[#b66d33] md:flex md:w-2/6 xl:w-1/6">
             <div>
                 <a href="">
                     <img
                         src="/assets/img/brand-logo.png"
                         alt="logo"
-                        class="mx-auto mt-5 w-3/4"
+                        className="mx-auto mt-5 w-3/4"
                     />
                 </a>
             </div>
-            <div class="mx-auto mt-5 w-3/4 border-[0.1px] border-slate-600"></div>
+            <div className="mx-auto mt-5 w-3/4 border-[0.1px] border-slate-600"></div>
 
-            <div class="flex h-[90%] flex-col justify-between">
-                <nav class="mx-10">
-                    <ul class="mt-5 text-sm font-normal text-white">
+            <div className="flex h-[90%] flex-col justify-between">
+                <nav className="mx-10">
+                    <ul className="mt-5 text-sm font-normal text-white">
                         {/* Hieronder kijken we naar de rollen, elke rol heeft andere knoppen */}
                         {checkRole('kitchenStaff') && (
                             <SideBarNavButton
@@ -48,33 +48,33 @@ export default function AppSidebar() {
                         )}
                         {checkRole('servers') && (
                             <SideBarNavButton
-                                name="Server Orders"
-                                icon="lets-icons:server"
+                                name="Bestellingen"
+                                icon="lets-icons:order"
                                 href="#"
                             />
                         )}
                     </ul>
                 </nav>
-                <div class="relative mb-7 flex w-3/4 items-center gap-4 self-center rounded-lg border border-slate-600 px-3 py-3">
+                <div className="relative mb-7 flex w-3/4 items-center gap-4 self-center rounded-lg border border-slate-600 px-3 py-3">
                     <img
-                        class="size-10 rounded-full"
+                        className="size-10 rounded-full"
                         src="https://static.vecteezy.com/system/resources/thumbnails/008/442/086/small_2x/illustration-of-human-icon-user-symbol-icon-modern-design-on-blank-background-free-vector.jpg"
                         alt="profile"
                     />
-                    <div class="flex flex-col overflow-hidden text-sm text-white">
+                    <div className="flex flex-col overflow-hidden text-sm text-white">
                         <h4>{props.auth.user.name}</h4>
                     </div>
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
-                        stroke-width="1.5"
+                        strokeWidth="1.5"
                         stroke="currentColor"
-                        class="absolute right-0 size-6 text-white"
+                        className="absolute right-0 size-6 text-white"
                     >
                         <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                             d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"
                         />
                     </svg>
