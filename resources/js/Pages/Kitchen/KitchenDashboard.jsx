@@ -1,32 +1,107 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 export default function KitchenDashboard() {
-    // Later vervang je deze lege array door dynamische data, bijvoorbeeld:
-    // const orders = props.orders;
-    // of via een API call en state management.
-    const orders = []; 
+    const { props } = usePage();
+    const [orders, setOrders] = useState(props.orders);
+
+    const isFoodItem = (category) => {
+        return category < 4 || category === 8;
+    };
+
+    const isLate = (order) => {
+        const fifteenMinutesAgo = new Date().getTime() - 15 * 60 * 1000;
+        const orderTime = new Date(order.created_at).getTime();
+        return orderTime < fifteenMinutesAgo;
+    };
+
+    useEffect(() => {
+        const channel = Echo.channel('kitchen');
+
+        channel.listen('OrderCreated', (e) => {
+            let data = e.data;
+            console.log(data.order);
+            setOrders((orders) => [...orders, data.order]);
+        });
+
+        return () => {
+            channel.stopListening('kitchen');
+        };
+    }, []);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            // Force a re-render to check for late orders
+            setOrders((orders) => [...orders]);
+        }, 60000); // Check every 60 seconds
+
+        return () => clearInterval(interval); // Clean up interval on unmount
+    }, []);
 
     return (
         <AuthenticatedLayout
-            header={<h2 className="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">Keuken Dashboard</h2>}
+            header={
+                <h2 className="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
+                    Keuken Dashboard
+                </h2>
+            }
         >
             <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 text-gray-900 dark:text-gray-100">
-                        <h3 className="text-lg font-semibold mb-4">Actieve Bestellingen</h3>
+                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                    <div className="overflow-hidden bg-white p-6 text-gray-900 shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-100">
+                        <h3 className="mb-4 text-lg font-semibold">
+                            Actieve Bestellingen
+                        </h3>
                         {orders.length === 0 ? (
                             <p>Geen bestellingen beschikbaar</p>
                         ) : (
                             <ul className="grid grid-cols-4 gap-4">
-                                {orders.map((order, index) => (
+                                {orders.map((order) => (
                                     <li
                                         key={order.id}
-                                        className="p-4 bg-gray-100 dark:bg-gray-700 rounded-lg shadow-md text-gray-800 dark:text-gray-200"
+                                        className={`rounded-lg p-4 text-gray-800 shadow-md dark:text-gray-200 ${
+                                            isLate(order)
+                                                ? 'animate-pulse bg-red-500/50'
+                                                : 'bg-gray-700'
+                                        }`}
                                     >
-                                        <h4 className="font-bold mb-2">Bestelling #{index + 1}</h4>
-                                        <p><span className="font-semibold">Tafelnummer:</span> {order.tableNumber}</p>
-                                        <p><span className="font-semibold">Gerecht:</span> {order.name}</p>
-                                        <p><span className="font-semibold">Bijzonderheden:</span> {order.note || 'Geen'}</p>
+                                        <h4 className="mb-2 font-bold">
+                                            Bestelling #{order.id}
+                                        </h4>
+                                        <div>
+                                            <span className="font-semibold">
+                                                Tafelnummer:
+                                            </span>{' '}
+                                            {order.table_number}
+                                        </div>
+                                        <div>
+                                            <span className="font-semibold">
+                                                Gerechten:
+                                            </span>
+                                            {order.order_items
+                                                .filter((item) =>
+                                                    isFoodItem(
+                                                        item.menu_item
+                                                            .category_id,
+                                                    ),
+                                                )
+                                                .map((item) => (
+                                                    <div
+                                                        key={item.id}
+                                                        className="my-2 rounded-lg bg-slate-600 p-2"
+                                                    >
+                                                        {item.menu_item.name} x{' '}
+                                                        {item.quantity}
+                                                    </div>
+                                                ))}
+                                        </div>
+                                        <div>
+                                            <span className="font-semibold">
+                                                Bijzonderheden:
+                                            </span>{' '}
+                                            {order.customer_remarks || 'Geen'}
+                                        </div>
                                     </li>
                                 ))}
                             </ul>

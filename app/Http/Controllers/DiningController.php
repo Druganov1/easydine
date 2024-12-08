@@ -70,6 +70,8 @@ class DiningController extends Controller
         // Insert all items in a single query
         OrderItem::insert($orderItems);
 
+        $this->order->load(['orderItems.menuItem']);
+
         OrderCreated::dispatch([
             'order' => $this->order,
         ]);

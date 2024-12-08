@@ -9,6 +9,8 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+
 
 class OrderCreated implements ShouldBroadcastNow
 {
@@ -17,9 +19,11 @@ class OrderCreated implements ShouldBroadcastNow
     /**
      * Create a new event instance.
      */
-    public function __construct()
+
+    public $data;
+    public function __construct($data)
     {
-        //
+        $this->data = $data;
     }
 
     /**
@@ -30,7 +34,7 @@ class OrderCreated implements ShouldBroadcastNow
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('channel-name'),
+            new Channel('kitchen'),
         ];
     }
 }

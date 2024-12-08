@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\DiningController;
 use Inertia\Inertia;
+use App\Http\Controllers\KitchenController;
 
 Route::get('/', function () {
     return Inertia::render('Home');
@@ -25,9 +26,7 @@ Route::get('/dashboard', function () {
 
 
 Route::prefix('kitchen')->middleware(['auth', 'verified'])->group(function () {
-    Route::get('/', function () {
-        return Inertia::render('Kitchen/KitchenDashboard');
-    })->name('kitchen');
+    Route::get('/', [KitchenController::class, 'index'])->name('kitchen');
 });
 
 Route::prefix('servers')->middleware(['auth', 'verified'])->group(function () {
@@ -48,6 +47,8 @@ Route::prefix('api')->group(function () {
         Route::post('/create', [DiningController::class, 'createNewOrder'])->name('api.orders.create');
 
     });
+
+
     Route::prefix('reservations')->group(function () {
         Route::post('/create', [ReservationController::class, 'create'])->name('api.reservations.create');
         Route::post('/cancel', function () {
