@@ -52,29 +52,6 @@ export default function Menu() {
                             </div>
                         </div>
                     ))}
-
-                    <div className="flex w-full items-center rounded-full">
-                        <div className="flex-1 rounded-lg border-b border-slate-700"></div>
-                        <span className="px-8 py-3 text-lg font-semibold uppercase leading-8 tracking-widest text-black">
-                            Voorgerechten
-                        </span>
-                        <div className="flex-1 rounded-lg border-b border-slate-700"></div>
-                    </div>
-                    <div className="flex justify-between space-y-1">
-                        <div>
-                            <p className="text-lg font-semibold text-gray-700">
-                                Bruschetta
-                            </p>
-                            <p className="text-sm italic text-gray-500">
-                                Geroosterd brood met tomaten en basilicum.
-                            </p>
-                        </div>
-                        <div className="flex items-center justify-center">
-                            <p className="text-lg font-semibold text-gray-700">
-                                € 5,00
-                            </p>
-                        </div>
-                    </div>
                 </div>
             </section>
         </FrontendShell>

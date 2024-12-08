@@ -6,8 +6,9 @@ const newOrderSound = new Audio('/assets/audio/new_order.mp3');
 
 export default function KitchenDashboard() {
     const { props } = usePage();
-    
     const [orders, setOrders] = useState(props.orders || []);
+    const [startedOrderIds, setStartedOrderIds] = useState([]);
+    const [completedOrders, setCompletedOrders] = useState([]); // Array voor afgeronde bestellingen
 
     const isFoodItem = (category) => {
         return category < 4 || category === 8;
@@ -19,7 +20,6 @@ export default function KitchenDashboard() {
         return orderTime < fifteenMinutesAgo;
     };
 
-    // Houd de huidige tijd bij om timers te updaten
     const [currentTime, setCurrentTime] = useState(Date.now());
 
     useEffect(() => {
@@ -39,17 +39,15 @@ export default function KitchenDashboard() {
     }, []);
 
     useEffect(() => {
-        // Interval om elke seconde de huidige tijd te updaten
         const interval = setInterval(() => {
             setCurrentTime(Date.now());
         }, 1000);
         return () => clearInterval(interval);
     }, []);
 
-    // Optioneel: Check elke minuut of de bestelling laat is (re-render)
     useEffect(() => {
         const interval = setInterval(() => {
-            setOrders((orders) => [...orders]); // Force re-render
+            setOrders((orders) => [...orders]); // Force re-render every minute to update late status
         }, 60000);
         return () => clearInterval(interval);
     }, []);
@@ -65,6 +63,152 @@ export default function KitchenDashboard() {
         return `${hh}:${mm}:${ss}`;
     };
 
+    // Filter bestellingen met minstens 1 eetbaar item
+    const filteredOrders = orders.filter((order) => {
+        const foodItemsCount = order.order_items
+            .filter((item) => isFoodItem(item.menu_item.category_id))
+            .reduce((sum, item) => sum + item.quantity, 0);
+
+        return foodItemsCount > 0;
+    });
+
+    const pendingOrders = filteredOrders.filter((order) => {
+        const isStarted = startedOrderIds.includes(order.id);
+        const isCompleted = completedOrders.find(c => c.id === order.id);
+        return !isStarted && !isCompleted;
+    });
+
+    const activeOrders = filteredOrders.filter((order) => {
+        const isStarted = startedOrderIds.includes(order.id);
+        const isCompleted = completedOrders.find(c => c.id === order.id);
+        return isStarted && !isCompleted;
+    });
+
+    // Afronding is nu in completedOrders
+    // completedOrders array bevat een object met { ...order, finalElapsedMs: <tijd bij afronden> }
+
+    const handleStartOrder = (orderId) => {
+        setStartedOrderIds((prev) => [...prev, orderId]);
+    };
+
+    const handleCompleteOrder = (order) => {
+        const orderTime = new Date(order.created_at).getTime();
+        const elapsed = currentTime - orderTime;
+        // Voeg order toe aan completedOrders met finalElapsedMs
+        setCompletedOrders((prev) => [...prev, { ...order, finalElapsedMs: elapsed }]);
+    };
+
+    const renderOrders = (ordersToRender, { showStartButton = false, showCompleteButton = false, completed = false } = {}) => {
+        return (
+            <ul className="grid grid-cols-4 gap-4">
+                {ordersToRender.map((order) => {
+                    let timeString;
+                    if (completed) {
+                        // Voor afgeronde bestellingen halen we de finalElapsedMs op
+                        const completedOrder = completedOrders.find((c) => c.id === order.id);
+                        timeString = completedOrder ? formatTime(completedOrder.finalElapsedMs) : '00:00:00';
+                    } else {
+                        // Voor pending en active berekenen we de tijd op basis van currentTime
+                        const orderTime = new Date(order.created_at).getTime();
+                        const elapsed = currentTime - orderTime;
+                        timeString = formatTime(elapsed);
+                    }
+
+                    const foodItems = order.order_items.filter((item) =>
+                        isFoodItem(item.menu_item.category_id)
+                    );
+
+                    const containerClasses = `relative rounded-lg p-4 text-gray-800 shadow-md dark:text-gray-200 ${
+                        // Geen knipperen voor afgeronde bestellingen
+                        !completed && isLate(order) ? 'animate-pulse bg-red-500/50' : 'bg-gray-700'
+                    }`;
+
+                    return (
+                        <li key={order.id} className={containerClasses}>
+                            {/* Timer rechtsboven */}
+                            <div className="absolute top-2 right-2 text-sm bg-gray-900 text-white px-2 py-1 rounded">
+                                {timeString}
+                            </div>
+                            <h4 className="mb-2 mt-6 font-bold">
+                                Bestelling #{order.id}
+                            </h4>
+                            <div>
+                                <span className="font-semibold">Tafelnummer:</span>{' '}
+                                {order.table_number}
+                            </div>
+
+                            {showStartButton && (
+                                <>
+                                    <div>
+                                        <span className="font-semibold">Aantal items:</span>{' '}
+                                        {foodItems.reduce((sum, item) => sum + item.quantity, 0)}
+                                    </div>
+                                    <button
+                                        onClick={() => handleStartOrder(order.id)}
+                                        className="mt-4 inline-block rounded bg-green-600 px-3 py-1 text-white hover:bg-green-700"
+                                    >
+                                        Start
+                                    </button>
+                                </>
+                            )}
+
+                            {showCompleteButton && (
+                                <>
+                                    <div className="mt-2 font-semibold">Gerechten:</div>
+                                    {foodItems.map((item) => (
+                                        <div
+                                            key={item.id}
+                                            className="my-2 rounded-lg bg-slate-600 p-2"
+                                        >
+                                            {item.menu_item.name} x {item.quantity}
+                                        </div>
+                                    ))}
+                                    <div className="mt-2">
+                                        <span className="font-semibold">Bijzonderheden:</span>{' '}
+                                        {order.customer_remarks || 'Geen'}
+                                    </div>
+                                    <button
+                                        onClick={() => handleCompleteOrder(order)}
+                                        className="mt-4 inline-block rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
+                                    >
+                                        Afronden
+                                    </button>
+                                </>
+                            )}
+
+                            {completed && (
+                                <>
+                                    <div className="mt-2 font-semibold">Gerechten:</div>
+                                    {foodItems.map((item) => (
+                                        <div
+                                            key={item.id}
+                                            className="my-2 rounded-lg bg-slate-600 p-2"
+                                        >
+                                            {item.menu_item.name} x {item.quantity}
+                                        </div>
+                                    ))}
+                                    <div className="mt-2">
+                                        <span className="font-semibold">Bijzonderheden:</span>{' '}
+                                        {order.customer_remarks || 'Geen'}
+                                    </div>
+                                    {/* Geen knoppen en geen knipperen, tijd staat vast */}
+                                </>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        );
+    };
+
+    // Afgeronde bestellingen zijn orders die in completedOrders staan
+    const completedViewOrders = completedOrders.map(co => {
+        // co bevat finalElapsedMs al, maar we moeten zorgen dat
+        // we een order hebben met dezelfde properties als de originele
+        // co is al een kopie van order met finalElapsedMs, dus die kunnen we direct gebruiken
+        return co;
+    });
+
     return (
         <AuthenticatedLayout
             header={
@@ -75,72 +219,37 @@ export default function KitchenDashboard() {
         >
             <div className="py-12">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                    {/* Wachtende Bestellingen */}
                     <div className="overflow-hidden bg-white p-6 text-gray-900 shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-100">
-                        <h3 className="mb-4 text-lg font-semibold">
-                            Actieve Bestellingen
-                        </h3>
-                        {orders.length === 0 ? (
-                            <p>Geen bestellingen beschikbaar</p>
+                        <h3 className="mb-4 text-lg font-semibold">Wachtende Bestellingen</h3>
+                        {pendingOrders.length === 0 ? (
+                            <p>Geen wachtende bestellingen</p>
                         ) : (
-                            <ul className="grid grid-cols-4 gap-4">
-                                {orders.map((order) => {
-                                    const orderTime = new Date(order.created_at).getTime();
-                                    const elapsed = currentTime - orderTime;
-                                    const timeString = formatTime(elapsed);
+                            renderOrders(pendingOrders, { showStartButton: true })
+                        )}
+                    </div>
+                </div>
 
-                                    return (
-                                        <li
-                                            key={order.id}
-                                            className={`relative rounded-lg p-4 text-gray-800 shadow-md dark:text-gray-200 ${
-                                                isLate(order)
-                                                    ? 'animate-pulse bg-red-500/50'
-                                                    : 'bg-gray-700'
-                                            }`}
-                                        >
-                                            {/* Timer rechtsboven */}
-                                            <div className="absolute top-2 right-2 text-sm bg-gray-900 text-white px-2 py-1 rounded">
-                                                {timeString}
-                                            </div>
-                                            <h4 className="mb-2 font-bold">
-                                                Bestelling #{order.id}
-                                            </h4>
-                                            <div>
-                                                <span className="font-semibold">
-                                                    Tafelnummer:
-                                                </span>{' '}
-                                                {order.table_number}
-                                            </div>
-                                            <div>
-                                                <span className="font-semibold">
-                                                    Gerechten:
-                                                </span>
-                                                {order.order_items
-                                                    .filter((item) =>
-                                                        isFoodItem(
-                                                            item.menu_item
-                                                                .category_id,
-                                                        ),
-                                                    )
-                                                    .map((item) => (
-                                                        <div
-                                                            key={item.id}
-                                                            className="my-2 rounded-lg bg-slate-600 p-2"
-                                                        >
-                                                            {item.menu_item.name}{' '}
-                                                            x {item.quantity}
-                                                        </div>
-                                                    ))}
-                                            </div>
-                                            <div>
-                                                <span className="font-semibold">
-                                                    Bijzonderheden:
-                                                </span>{' '}
-                                                {order.customer_remarks || 'Geen'}
-                                            </div>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
+                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 mt-10">
+                    {/* Actieve Bestellingen */}
+                    <div className="overflow-hidden bg-white p-6 text-gray-900 shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-100">
+                        <h3 className="mb-4 text-lg font-semibold">Actieve Bestellingen</h3>
+                        {activeOrders.length === 0 ? (
+                            <p>Geen actieve bestellingen</p>
+                        ) : (
+                            renderOrders(activeOrders, { showCompleteButton: true })
+                        )}
+                    </div>
+                </div>
+
+                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 mt-10">
+                    {/* Afgeronde Bestellingen */}
+                    <div className="overflow-hidden bg-white p-6 text-gray-900 shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-100">
+                        <h3 className="mb-4 text-lg font-semibold">Afgeronde Bestellingen</h3>
+                        {completedViewOrders.length === 0 ? (
+                            <p>Geen afgeronde bestellingen</p>
+                        ) : (
+                            renderOrders(completedViewOrders, { completed: true })
                         )}
                     </div>
                 </div>
