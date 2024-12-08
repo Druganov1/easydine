@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 
 export default function KitchenDashboard() {
     const { props } = usePage();
+
+    const newOrderSound = new Audio('/assets/audio/new_order.mp3');
     const [orders, setOrders] = useState(props.orders);
 
     const isFoodItem = (category) => {
@@ -22,6 +24,7 @@ export default function KitchenDashboard() {
         channel.listen('OrderCreated', (e) => {
             let data = e.data;
             console.log(data.order);
+            newOrderSound.play();
             setOrders((orders) => [...orders, data.order]);
         });
 
