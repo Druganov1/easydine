@@ -8,6 +8,7 @@ use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\DiningController;
 use Inertia\Inertia;
 use App\Http\Controllers\KitchenController;
+use App\Http\Controllers\CustomerController;
 
 Route::get('/', function () {
     return Inertia::render('Home');
@@ -24,18 +25,27 @@ Route::get('/dashboard', function () {
 
 
 
+Route::prefix('customer')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/points', [CustomerController::class, 'points'])->name('customer.points');
+});
 
-Route::prefix('kitchen')->middleware(['auth', 'verified'])->group(function () {
+
+
+Route::prefix('kitchen')->middleware(['auth', 'verified', 'role:kitchenStaff|management'])->group(function () {
     Route::get('/', [KitchenController::class, 'index'])->name('kitchen');
 });
 
-Route::prefix('servers')->middleware(['auth', 'verified'])->group(function () {
+
+Route::prefix('servers')->middleware(['auth', 'verified', 'role:servers|management'])->group(function () {
     Route::get('/orders', function () {
         return Inertia::render('Servers/Orders');
     })->name('servers.orders');
 
     Route::get('/orders/new', [DiningController::class, 'newOrderView'])->name('servers.orders.new');
 });
+
+
+
 
 
 

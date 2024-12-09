@@ -23,6 +23,7 @@ class PermissionsSeeder extends Seeder
            'servers',
            'bartenders',
            'management',
+           'customer',
        ];
 
        // Create roles

@@ -24,6 +24,15 @@ class AuthenticatedSessionController extends Controller
         ]);
     }
 
+    public function createCustomerLogin(): Response
+    {
+        return Inertia::render('Auth/CustomerLogin', [
+            'canResetPassword' => Route::has('password.request'),
+            'status' => session('status'),
+        ]);
+    }
+
+
     /**
      * Handle an incoming authentication request.
      */
@@ -35,6 +44,39 @@ class AuthenticatedSessionController extends Controller
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
+
+
+    /**
+     * Handle an incoming authentication request for customers.
+     * Only customers can log in here.
+     */
+        public function storeCustomer(LoginRequest $request): RedirectResponse
+    {
+        // Authenticate the user
+        $request->authenticate();
+
+        // Retrieve the authenticated user
+        $user = auth()->user();
+
+        // Check if the user has roles
+        if ($user->roles->count() !== 1 || !$user->hasRole('customer')) {
+            // Deny login for users with roles other than 'customer'
+            auth()->logout();
+            return back()->withErrors([
+                'email' => __('Dit email adres is niet geregistreerd als klant.'),  // This email address is not registered as a customer.
+            ]);
+        }
+
+
+
+
+        // Regenerate session for security
+        $request->session()->regenerate();
+
+        // Redirect to the dashboard or intended route
+        return redirect()->intended(route('dashboard', absolute: false));
+    }
+
 
     /**
      * Destroy an authenticated session.

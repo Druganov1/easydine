@@ -25,6 +25,20 @@ export default function AppSidebar() {
                 <nav className="mx-10">
                     <ul className="mt-5 text-sm font-normal text-white">
                         {/* Hieronder kijken we naar de rollen, elke rol heeft andere knoppen */}
+                        {checkRole('customer') && (
+                            <>
+                                <SideBarNavButton
+                                    name="Reserveringen"
+                                    icon="uil:calender"
+                                    href="#"
+                                />
+                                <SideBarNavButton
+                                    name="Punten"
+                                    icon="ph:coins"
+                                    href="#"
+                                />
+                            </>
+                        )}
                         {checkRole('kitchenStaff') && (
                             <SideBarNavButton
                                 name="Bestellingen"

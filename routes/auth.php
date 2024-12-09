@@ -15,12 +15,21 @@ Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
+    Route::get('customer/register', [RegisteredUserController::class, 'createCustomerAccount'])
+    ->name('customer.register');
+
     Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('customer/register', [RegisteredUserController::class, 'storeCustomer']);
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
+    Route::get('customer/login', [AuthenticatedSessionController::class, 'createCustomerLogin'])
+    ->name('customer.login');
+
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
+    Route::post('customer/login', [AuthenticatedSessionController::class, 'storeCustomer']);
+
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
