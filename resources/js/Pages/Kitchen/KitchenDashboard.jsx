@@ -24,7 +24,7 @@ export default function KitchenDashboard() {
 
     useEffect(() => {
         Echo.channel('kitchen').stopListening('OrderCreated');
-    
+
         const channel = Echo.channel('kitchen');
         channel.listen('OrderCreated', (e) => {
             let data = e.data;
@@ -32,7 +32,7 @@ export default function KitchenDashboard() {
             newOrderSound.play();
             setOrders((orders) => [...orders, data.order]);
         });
-    
+
         return () => {
             channel.stopListening('kitchen');
         };
@@ -98,7 +98,14 @@ export default function KitchenDashboard() {
         setCompletedOrders((prev) => [...prev, { ...order, finalElapsedMs: elapsed }]);
     };
 
-    const renderOrders = (ordersToRender, { showStartButton = false, showCompleteButton = false, completed = false } = {}) => {
+    const renderOrders = (
+        ordersToRender,
+        {
+            showStartButton = false,
+            showCompleteButton = false,
+            completed = false,
+        } = {},
+    ) => {
         return (
             <ul className="grid grid-cols-4 gap-4">
                 {ordersToRender.map((order) => {
@@ -126,7 +133,7 @@ export default function KitchenDashboard() {
                     return (
                         <li key={order.id} className={containerClasses}>
                             {/* Timer rechtsboven */}
-                            <div className="absolute top-2 right-2 text-sm bg-gray-900 text-white px-2 py-1 rounded">
+                            <div className="absolute right-2 top-2 rounded bg-gray-900 px-2 py-1 text-sm text-white">
                                 {timeString}
                             </div>
                             <h4 className="mb-2 mt-6 font-bold">
@@ -230,7 +237,7 @@ export default function KitchenDashboard() {
                     </div>
                 </div>
 
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 mt-10">
+                <div className="mx-auto mt-10 max-w-7xl sm:px-6 lg:px-8">
                     {/* Actieve Bestellingen */}
                     <div className="overflow-hidden bg-white p-6 text-gray-900 shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-100">
                         <h3 className="mb-4 text-lg font-semibold">Actieve Bestellingen</h3>
@@ -242,7 +249,7 @@ export default function KitchenDashboard() {
                     </div>
                 </div>
 
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 mt-10">
+                <div className="mx-auto mt-10 max-w-7xl sm:px-6 lg:px-8">
                     {/* Afgeronde Bestellingen */}
                     <div className="overflow-hidden bg-white p-6 text-gray-900 shadow-sm sm:rounded-lg dark:bg-gray-800 dark:text-gray-100">
                         <h3 className="mb-4 text-lg font-semibold">Afgeronde Bestellingen</h3>

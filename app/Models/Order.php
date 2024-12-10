@@ -9,7 +9,7 @@ class Order extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'table_number', 'total_price', 'status', 'receipt_id'];
+    protected $fillable = ['user_id', 'table_number', 'total_price', 'status', 'receipt_id', 'started_at', 'finished_at'];
 
     public function user()
     {
