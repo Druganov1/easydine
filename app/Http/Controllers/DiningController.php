@@ -56,6 +56,8 @@ class DiningController extends Controller
         ]);
 
 
+        $points = $this->order->total_price * 0.10;
+
 
         $orderItems = collect($validated['orderDetails'])->map(function ($orderItem) use ($receipt) {
             return [
