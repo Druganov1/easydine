@@ -55,6 +55,9 @@ Route::prefix('api')->group(function () {
 
     Route::prefix('orders')->middleware(['auth', 'verified'])->group(function () {
         Route::post('/create', [DiningController::class, 'createNewOrder'])->name('api.orders.create');
+        Route::post('/start-order', [KitchenController::class, 'startOrder'])->name('api.orders.start');
+        Route::post('/finish-order', [KitchenController::class, 'finishOrder'])->name('api.orders.finish');
+
 
     });
 
