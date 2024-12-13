@@ -44,6 +44,7 @@ class DiningController extends Controller
         if (!$receipt) {
             $receipt = Receipt::create([
                 'table_id' => $request->tableNumber,
+                'member_id' => $request->memberId ?? null,
             ]);
         }
 
@@ -78,11 +79,36 @@ class DiningController extends Controller
             'order' => $this->order,
         ]);
 
+        if ($request->memberId) {
+            $points = $this->order->total_price * 10;
+            CustomerController::addPoints($request->memberId, $points);
+        }
+
         return response()->json([
             'message' => 'Bestelling is geplaatst!',
             'order' => $this->order,
             'orderItems' => $orderItems,
+            'memberId' => $request->memberId,
         ], 201);
+    }
+
+
+    public function checkExistingReceipt(Request $request){
+        $receipt = Receipt::where('table_id', $request->tableNumber)
+        ->whereNull('paid_at')
+        ->first();
+
+
+        if (!$receipt) {
+            return response()->json([
+                'existing' => false,
+            ], 200);
+        }
+
+        return response()->json([
+            'existing' => true,
+            'receipt' => $receipt,
+        ], 200);
     }
 
 }

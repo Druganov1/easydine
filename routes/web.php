@@ -58,6 +58,8 @@ Route::prefix('api')->group(function () {
         Route::post('/start-order', [KitchenController::class, 'startOrder'])->name('api.orders.start');
         Route::post('/finish-order', [KitchenController::class, 'finishOrder'])->name('api.orders.finish');
 
+        Route::post('/check_member_id', [CustomerController::class, 'checkMemberId'])->name('api.orders.memberid.check');
+        Route::post('/existing-receipt', [DiningController::class, 'checkExistingReceipt'])->name('api.orders.checkExistingReceipt');
 
     });
 

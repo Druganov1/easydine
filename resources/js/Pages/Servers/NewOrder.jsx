@@ -1,3 +1,4 @@
+import InputError from '@/Components/InputError';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -7,12 +8,23 @@ export default function NewOrder() {
     const [step, setStep] = useState(1);
     const [tableNumber, setTableNumber] = useState('');
     const [menuCategories] = useState(props.menuCategories); // Correctly initialize without destructuring
+    const [memberId, setMemberId] = useState('');
+    const [showMemberIdPrompt, setShowMemberIdPrompt] = useState(true);
+    const [showMemberIdInput, setShowMemberIdInput] = useState(false);
+    const [points, setPoints] = useState(0);
+    const [errors, setError] = useState({
+        memberId: '',
+        tableNumber: '',
+    });
     const [quantities, setQuantities] = useState({});
     const [price, setPrice] = useState(0);
     const [countdown, setCountdown] = useState(5);
 
     useEffect(() => {
-        if (step === 4) {
+        if (step === 2) {
+            checkExistingReceipt();
+        }
+        if (step === 5) {
             const timer = setInterval(() => {
                 setCountdown((prev) => {
                     if (prev === 1) {
@@ -27,8 +39,46 @@ export default function NewOrder() {
         }
     }, [step]);
 
+    const checkExistingReceipt = () => {
+        axios
+            .post(route('api.orders.checkExistingReceipt'), {
+                tableNumber,
+            })
+            .then((response) => {
+                // In here we check if the table number already has an existing receipt, and we check if the memberid has been asked for
+                if (response.data.existing) {
+                    setMemberId(response.data.receipt.member_id);
+                    setShowMemberIdPrompt(false);
+                } else {
+                    setShowMemberIdPrompt(true); // we need to reset the memberid prompt, in case it was set to false and table number was changed
+                }
+            })
+            .catch((error) => {
+                console.error('Error checking receipt:', error);
+            });
+    };
+
+    const checkMemberId = async (memberId) => {
+        try {
+            const response = await axios.post(
+                route('api.orders.memberid.check'),
+                {
+                    memberId,
+                },
+            );
+            return response.data.valid;
+        } catch (error) {
+            console.error('Error checking memberId:', error);
+            return false; // Return false or handle error appropriately
+        }
+    };
+
     const handleNext = () => {
-        setStep((prev) => prev + 1);
+        let incrementStep = 1;
+        if (step === 2) {
+            showMemberIdPrompt ? (incrementStep = 1) : (incrementStep = 2);
+        }
+        setStep((prev) => prev + incrementStep);
     };
 
     const calculateTotalPrice = (quantities) => {
@@ -41,11 +91,38 @@ export default function NewOrder() {
             });
         });
 
+        setPoints(total * 10);
+
         return total;
     };
 
+    const handleMemberId = async () => {
+        if (showMemberIdInput) {
+            const valid = await checkMemberId(memberId);
+            console.log(valid);
+
+            if (!valid) {
+                setMemberId('');
+
+                setError((prev) => ({
+                    ...prev,
+                    memberId: 'Dit lidmaatschapsnummer bestaat niet',
+                }));
+                return;
+            }
+
+            setError((prev) => ({ ...prev, memberId: '' }));
+        }
+        // Reset memberId and proceed to next step
+        handleNext();
+    };
+
     const handlePrev = () => {
-        setStep((prev) => prev - 1);
+        let decrementStep = 1;
+        if (step === 4) {
+            showMemberIdPrompt ? (decrementStep = 1) : (decrementStep = 2);
+        }
+        setStep((prev) => prev - decrementStep);
     };
 
     const handleTableSelection = (e) => {
@@ -80,9 +157,10 @@ export default function NewOrder() {
                 tableNumber,
                 orderDetails,
                 price,
+                memberId,
             })
             .then((response) => {
-                setStep(4);
+                setStep(5);
             })
             .catch((error) => {
                 console.error('Error submitting order:', error);
@@ -102,7 +180,7 @@ export default function NewOrder() {
         <AuthenticatedLayout>
             <div className="container mx-auto p-4">
                 <h2 className="mb-4 text-2xl font-bold">Nieuwe bestelling</h2>
-                {step > 1 && step != 4 && (
+                {step > 1 && step != 5 && (
                     <button
                         className="my-2 rounded-lg bg-black px-2 py-1 text-center text-white transition-all hover:px-4"
                         onClick={handlePrev}
@@ -214,10 +292,59 @@ export default function NewOrder() {
                 {step === 3 && (
                     <div>
                         <h3 className="mb-4 text-xl font-semibold">
+                            Heeft de klant een lidmaatschapsnummer?
+                        </h3>
+                        <div className="mb-4">
+                            <select
+                                value={showMemberIdInput} // Ensure this matches the state type (boolean)
+                                onChange={(e) => {
+                                    setShowMemberIdInput(
+                                        e.target.value === 'true',
+                                    );
+                                }}
+                                name="w-full rounded-md border border-gray-300 p-2"
+                                id="memberId"
+                            >
+                                <option value={false}>Nee</option>
+                                <option value={true}>Ja</option>
+                            </select>
+                        </div>
+
+                        {showMemberIdInput && (
+                            <div className="mb-4">
+                                <input
+                                    type="text"
+                                    value={memberId}
+                                    onChange={(e) =>
+                                        setMemberId(e.target.value)
+                                    }
+                                    placeholder="Lidmaatschapsnummer"
+                                    className="w-full rounded-md border border-gray-300 p-2"
+                                    required
+                                />
+                                <InputError
+                                    message={errors.memberId}
+                                    className="mt-2"
+                                />
+                            </div>
+                        )}
+                        <button
+                            onClick={handleMemberId}
+                            disabled={showMemberIdInput && !memberId}
+                            className={`rounded-md bg-blue-500 px-4 py-2 text-white ${showMemberIdInput && !memberId ? 'cursor-not-allowed opacity-50' : ''}`}
+                        >
+                            Volgende
+                        </button>
+                    </div>
+                )}
+
+                {step === 4 && (
+                    <div>
+                        <h3 className="mb-4 text-xl font-semibold">
                             Bestellingsoverzicht
                         </h3>
                         <div className="mb-4">
-                            <ul>
+                            <ul className="list-disc">
                                 {Object.entries(quantities)
                                     .filter(([_, quantity]) => quantity > 0)
                                     .map(([itemId, quantity]) => {
@@ -243,6 +370,19 @@ export default function NewOrder() {
                                     })}
                             </ul>
                         </div>
+                        <hr className="mb-2 w-1/5 border-gray-300"></hr>
+                        <p className="mb-4">
+                            <span className="font-semibold">Klantnummer:</span>{' '}
+                            {memberId || 'Geen klantnummer'}
+                        </p>
+                        {memberId && (
+                            <p className="mb-4">
+                                <span className="font-semibold">
+                                    Punten voor deze bestelling:
+                                </span>{' '}
+                                {Math.floor(points)}
+                            </p>
+                        )}
                         <p className="mb-4">
                             <span className="font-semibold">Tafelnummer:</span>{' '}
                             {tableNumber}
@@ -260,7 +400,7 @@ export default function NewOrder() {
                     </div>
                 )}
 
-                {step === 4 && (
+                {step === 5 && (
                     <div>
                         <h3 className="mb-4 text-xl font-semibold">
                             Bestelling is geplaatst 🎉
