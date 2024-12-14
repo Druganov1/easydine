@@ -53,6 +53,7 @@ class DiningController extends Controller
             'table_number' => $request->tableNumber,
             'total_price' => $request->price,
             'status' => 'pending',
+            'customer_remarks' => $request->remarks ?? null,
             'receipt_id' => $receipt->id,
         ]);
 

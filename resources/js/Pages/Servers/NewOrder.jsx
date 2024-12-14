@@ -12,6 +12,8 @@ export default function NewOrder() {
     const [showMemberIdPrompt, setShowMemberIdPrompt] = useState(true);
     const [showMemberIdInput, setShowMemberIdInput] = useState(false);
     const [points, setPoints] = useState(0);
+    const [currentCategory, setCurrentCategory] = useState(1);
+    const [remarks, setRemarks] = useState('');
     const [errors, setError] = useState({
         memberId: '',
         tableNumber: '',
@@ -158,6 +160,7 @@ export default function NewOrder() {
                 orderDetails,
                 price,
                 memberId,
+                remarks,
             })
             .then((response) => {
                 setStep(5);
@@ -216,76 +219,106 @@ export default function NewOrder() {
                 )}
 
                 {step === 2 && (
-                    <div>
-                        {menuCategories.map((category) => (
-                            <div
-                                key={category.id}
-                                className="mb-6 rounded-lg border border-slate-400 p-4"
-                            >
-                                <h4 className="mb-2 text-lg font-bold">
-                                    {category.name}
-                                </h4>
-                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                    {category.menu_items.map((item) => (
+                    <div className="flex flex-col">
+                        <div className="inline-flex self-center rounded-lg shadow-sm">
+                            {menuCategories.map((category) => (
+                                <button
+                                    key={category.id} // Ensure a unique key for this element
+                                    onClick={() =>
+                                        setCurrentCategory(category.id)
+                                    }
+                                    type="button"
+                                    className={`-ms-px inline-flex items-center gap-x-2 border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-800 shadow-sm first:ms-0 first:rounded-s-lg last:rounded-e-lg hover:bg-gray-50 focus:z-10 focus:bg-gray-50 focus:outline-none disabled:pointer-events-none disabled:opacity-50`}
+                                >
+                                    <span
+                                        className={` ${currentCategory === category.id ? 'rounded-full border-2 border-[#b66d33] font-black' : ''} px-2`}
+                                    >
+                                        {category.name}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                        <div>
+                            {menuCategories.map((category) => {
+                                if (currentCategory === category.id) {
+                                    return (
                                         <div
-                                            key={item.id}
-                                            className="rounded-md border p-4"
+                                            key={category.id} // Ensure a unique key for this element
+                                            className="mb-6 p-4"
                                         >
-                                            <h5 className="font-semibold">
-                                                {item.name}
-                                            </h5>
-                                            <p className="text-gray-600">
-                                                € {item.price}
-                                            </p>
+                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                                {category.menu_items.map(
+                                                    (item) => (
+                                                        <div
+                                                            key={item.id} // Ensure a unique key for each menu item
+                                                            className="rounded-md border border-gray-400 p-4"
+                                                        >
+                                                            <h5 className="font-semibold">
+                                                                {item.name}
+                                                            </h5>
+                                                            <p className="text-gray-600">
+                                                                € {item.price}
+                                                            </p>
 
-                                            {item.in_stock ? (
-                                                <div className="mt-2 flex items-center text-lg">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            updateQuantity(
-                                                                item.id,
-                                                                false,
-                                                            )
-                                                        }
-                                                        className="rounded-l-md bg-gray-200 px-2 text-gray-700"
-                                                    >
-                                                        -
-                                                    </button>
+                                                            {item.in_stock ? (
+                                                                <div className="mt-2 flex items-center text-lg">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            updateQuantity(
+                                                                                item.id,
+                                                                                false,
+                                                                            )
+                                                                        }
+                                                                        className="rounded-l-md bg-gray-200 px-2 text-gray-700"
+                                                                    >
+                                                                        -
+                                                                    </button>
 
-                                                    <p className="bg-gray-200 px-4">
-                                                        {quantities[item.id] ||
-                                                            0}
-                                                    </p>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            updateQuantity(
-                                                                item.id,
-                                                                true,
-                                                            )
-                                                        }
-                                                        className="rounded-r-md bg-gray-200 px-2 text-gray-700"
-                                                    >
-                                                        +
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <p className="animate-pulse font-black text-red-500">
-                                                    Uitverkocht
-                                                </p>
-                                            )}
+                                                                    <p className="bg-gray-200 px-4">
+                                                                        {quantities[
+                                                                            item
+                                                                                .id
+                                                                        ] || 0}
+                                                                    </p>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            updateQuantity(
+                                                                                item.id,
+                                                                                true,
+                                                                            )
+                                                                        }
+                                                                        className="rounded-r-md bg-gray-200 px-2 text-gray-700"
+                                                                    >
+                                                                        +
+                                                                    </button>
+                                                                </div>
+                                                            ) : (
+                                                                <p className="animate-pulse font-black text-red-500">
+                                                                    Uitverkocht
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    ),
+                                                )}
+                                            </div>
                                         </div>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
-                        <button
-                            onClick={handleNext}
-                            className="mt-4 rounded-md bg-blue-500 px-4 py-2 text-white"
-                        >
-                            Voeg toe aan bon
-                        </button>
+                                    );
+                                }
+                                return null;
+                            })}
+
+                            <button
+                                onClick={handleNext}
+                                disabled={Object.values(quantities).every(
+                                    (value) => value === 0,
+                                )}
+                                className={`mt-4 rounded-md bg-blue-500 px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50`}
+                            >
+                                Voeg toe aan bon
+                            </button>
+                        </div>
                     </div>
                 )}
 
@@ -387,10 +420,25 @@ export default function NewOrder() {
                             <span className="font-semibold">Tafelnummer:</span>{' '}
                             {tableNumber}
                         </p>
-                        <p className="mb-4">
+                        <p>
                             <span className="font-semibold">Totale prijs:</span>{' '}
                             € {price.toFixed(2)}
                         </p>
+
+                        <div className="mb-4 mt-8">
+                            <h3 className="mb text-xl font-semibold">
+                                Opmerkingen?
+                            </h3>
+                            <div className="max-w-sm space-y-3">
+                                <textarea
+                                    value={remarks}
+                                    onChange={(e) => setRemarks(e.target.value)}
+                                    className="block h-auto max-h-96 w-full rounded-lg border border-gray-300 bg-gray-100 px-4 py-3 text-sm focus:border-blue-500 focus:ring-blue-500 disabled:pointer-events-none disabled:opacity-50"
+                                    rows="3"
+                                    placeholder="Bijv: bruschetta zonder tomaat"
+                                ></textarea>
+                            </div>
+                        </div>
                         <button
                             onClick={handleSubmit}
                             className="rounded-md bg-blue-500 px-4 py-2 text-white"
