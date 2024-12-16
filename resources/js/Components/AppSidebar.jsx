@@ -129,11 +129,13 @@ export default function AppSidebar() {
                                 </>
                             )}
                             {checkRole('kitchenStaff') && (
-                                <SideBarNavButton
-                                    name="Bestellingen"
-                                    icon="lets-icons:order"
-                                    href={route('kitchen')}
-                                />
+                                <>
+                                    <SideBarNavButton
+                                        name="Bestellingen"
+                                        icon="lets-icons:order"
+                                        href={route('kitchen')}
+                                    />
+                                </>
                             )}
                             {checkRole('bartenders') && (
                                 <SideBarNavButton
@@ -150,11 +152,18 @@ export default function AppSidebar() {
                                 />
                             )}
                             {checkRole('servers') && (
-                                <SideBarNavButton
-                                    name="Bestellingen"
-                                    icon="lets-icons:order"
-                                    href={route('servers.orders')}
-                                />
+                                <>
+                                    <SideBarNavButton
+                                        name="Bestellingen"
+                                        icon="lets-icons:order"
+                                        href={route('servers.orders')}
+                                    />
+                                    <SideBarNavButton
+                                        name="Kassa"
+                                        icon="mdi:cash-register"
+                                        href={route('servers.pos')}
+                                    />
+                                </>
                             )}
                         </ul>
                     </nav>

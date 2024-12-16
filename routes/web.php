@@ -9,6 +9,7 @@ use App\Http\Controllers\DiningController;
 use Inertia\Inertia;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CashRegisterController;
 
 Route::get('/', function () {
     return Inertia::render('Home');
@@ -41,6 +42,15 @@ Route::prefix('servers')->middleware(['auth', 'verified', 'role:servers|manageme
         return Inertia::render('Servers/Orders');
     })->name('servers.orders');
 
+
+
+
+    Route::get('/cashregister', function () {
+        return Inertia::render('Servers/POS');
+    })->name('servers.pos');
+    Route::get('/cashregister/checkout', function () {
+        return Inertia::render('Servers/Checkout');
+    })->name('servers.pos.checkout');
     Route::get('/orders/new', [DiningController::class, 'newOrderView'])->name('servers.orders.new');
 });
 
@@ -64,6 +74,14 @@ Route::prefix('api')->group(function () {
     });
 
 
+    Route::prefix('pos')->middleware(['auth', 'verified'])->group(function () {
+
+
+        Route::post('/getorder', [CashRegisterController::class, 'getOrder'])->name('api.pos.getorder');
+
+    });
+
+
     Route::prefix('reservations')->group(function () {
         Route::post('/create', [ReservationController::class, 'create'])->name('api.reservations.create');
         Route::post('/cancel', function () {
@@ -83,6 +101,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
 });
 
 require __DIR__.'/auth.php';

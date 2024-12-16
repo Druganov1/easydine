@@ -45,6 +45,11 @@ class DiningController extends Controller
             $receipt = Receipt::create([
                 'table_id' => $request->tableNumber,
                 'member_id' => $request->memberId ?? null,
+                'total_price' => $request->price,
+            ]);
+        } else {
+            $receipt->update([
+                'total_price' => $receipt->total_price + $request->price,
             ]);
         }
 
