@@ -40,4 +40,33 @@ class CashRegisterController extends Controller
             ], 500);
         }
     }
+
+    public function handlePayment(Request $request){
+        $method = $request->paymentMethod;
+        $receipt_id = $request->receiptId;
+        $success = $request->status;
+
+
+        $receipt = Receipt::findOrFail($receipt_id);
+
+        if($success){
+            $receipt->update([
+                'paid_at' => now(),
+                'payment_type' => $method
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Betaling geslaagd'
+            ], 200);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Betaling is mislukt'
+        ], 500);
+
+
+    }
 }
+

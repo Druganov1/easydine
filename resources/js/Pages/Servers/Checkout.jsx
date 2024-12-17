@@ -1,19 +1,86 @@
+import InputError from '@/Components/InputError';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { useState } from 'react';
+import { Icon } from '@iconify/react';
+import { router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 export default function Checkout() {
     const [step, setStep] = useState(1);
     const [tableNumber, setTableNumber] = useState('');
     const [orders, setOrders] = useState({});
     const [receipt, setReceipt] = useState({});
+    const [countdown, setCountdown] = useState(5);
+    const [paymentSuccess, setPaymentSuccess] = useState();
+    const [errors, setError] = useState({
+        tableNumber: '',
+        paymentFinal: '',
+    });
+    const [paymentMethod, setPaymentMethod] = useState('');
 
     const handlePrev = () => {
         setStep(step - 1);
     };
 
+    const handlePaymentMethod = (method) => {
+        handleNext();
+        setPaymentMethod(method);
+    };
+
+    useEffect(() => {
+        setError((prev) => ({
+            ...prev,
+            tableNumber: '',
+        }));
+    }, [tableNumber]);
+
+    useEffect(() => {
+        setError((prev) => ({
+            ...prev,
+            paymentFinal: '',
+        }));
+    }, [paymentMethod]);
+
     const handleNext = () => {
         setStep(step + 1);
     };
+
+    useEffect(() => {
+        if (step === 5) {
+            const timer = setInterval(() => {
+                setCountdown((prev) => {
+                    if (prev === 1) {
+                        clearInterval(timer);
+                        router.visit(route('servers.pos'));
+                    }
+                    return prev - 1;
+                });
+            }, 1000);
+
+            return () => clearInterval(timer);
+        }
+    }, [step]);
+
+    const handlePayment = (status) => {
+        axios
+            .post(route('api.pos.handlepayment'), {
+                paymentMethod,
+                receiptId: receipt.id,
+                status: status,
+            })
+            .then((response) => {
+                console.log(response.data);
+                if (response.data.success) {
+                    setStep(5);
+                    setPaymentSuccess(true);
+                }
+            })
+            .catch((error) => {
+                setPaymentSuccess(false);
+                setStep(5);
+                console.error('Error finalizing payment: ', error);
+            });
+    };
+
     const formatCurrency = (value) => {
         const floatValue = parseFloat(value);
         return new Intl.NumberFormat('nl-NL', {
@@ -51,6 +118,10 @@ export default function Checkout() {
                 }
             })
             .catch((error) => {
+                setError((prev) => ({
+                    ...prev,
+                    tableNumber: error.response.data.message,
+                }));
                 console.error('Error submitting order:', error);
             });
     };
@@ -83,7 +154,9 @@ export default function Checkout() {
                                 className="w-full rounded-md border border-gray-300 p-2"
                                 required
                             />
+                            <InputError message={errors.tableNumber} />
                         </div>
+
                         <button
                             onClick={() => checkTableNumber()}
                             disabled={!tableNumber}
@@ -167,6 +240,116 @@ export default function Checkout() {
                         >
                             Afrekenen
                         </button>
+                    </div>
+                )}
+
+                {step === 3 && (
+                    <div>
+                        <h3 className="mb-4 text-xl font-semibold">
+                            Selecteer betaalmethode
+                        </h3>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => handlePaymentMethod('card')}
+                                className="flex w-1/5 flex-col items-center justify-center gap-4 rounded-lg border border-black p-5 transition-all hover:scale-105"
+                            >
+                                <p className="text-2xl text-black">PIN</p>
+                                <Icon
+                                    icon="ic:round-fiber-pin"
+                                    className="size-10 text-black"
+                                />
+                            </button>
+                            <button
+                                onClick={() => handlePaymentMethod('cash')}
+                                className="flex w-1/5 flex-col items-center justify-center gap-4 rounded-lg border border-black p-5 transition-all hover:scale-105"
+                            >
+                                <p className="text-2xl text-black">Contant</p>
+                                <Icon
+                                    icon="ion:cash-outline"
+                                    className="size-10 text-black"
+                                />
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {step === 4 && (
+                    <div>
+                        {paymentMethod === 'card' && (
+                            <div>
+                                <h3 className="mb-4 text-xl font-semibold">
+                                    Gegevens verstuurd naar pinapparaat
+                                </h3>
+
+                                <p className="mb-4 italic text-slate-500">
+                                    Simuleer betaling
+                                </p>
+                                <div className="flex gap-4">
+                                    <button
+                                        onClick={() => handlePayment(true)}
+                                        className="rounded-md bg-blue-500 p-2 text-white"
+                                    >
+                                        Betaald
+                                    </button>
+                                    <button
+                                        onClick={() => handlePayment(false)}
+                                        className="rounded-md bg-red-500 p-2 text-white"
+                                    >
+                                        Annuleer
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                        {paymentMethod === 'cash' && (
+                            <div>
+                                <h3 className="mb-4 text-xl font-semibold">
+                                    Contante betaling
+                                </h3>
+
+                                <div className="flex gap-4">
+                                    <button
+                                        onClick={() => handlePayment(true)}
+                                        className="rounded-md bg-blue-500 p-2 text-white"
+                                    >
+                                        Betaald
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {step === 5 && (
+                    <div>
+                        {paymentSuccess && (
+                            <div>
+                                <h3 className="mb-4 text-xl font-semibold">
+                                    Betaling is gelukt 🎉
+                                </h3>
+                                <p>De betaling is gelukt.</p>
+                                <p className="mt-2 italic">
+                                    Je wordt teruggestuurd over {countdown}{' '}
+                                    seconden
+                                </p>
+                            </div>
+                        )}
+
+                        {!paymentSuccess && (
+                            <div>
+                                <h3 className="mb-4 text-xl font-semibold">
+                                    Betaling is mislukt 😢
+                                </h3>
+                                <p>
+                                    De betaling is mislukt, probeer het opnieuw.
+                                </p>
+                                <button
+                                    className="my-2 rounded-lg bg-black px-2 py-1 text-center text-white transition-all hover:px-4"
+                                    onClick={handlePrev}
+                                >
+                                    Terug
+                                </button>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>

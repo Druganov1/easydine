@@ -78,6 +78,7 @@ Route::prefix('api')->group(function () {
 
 
         Route::post('/getorder', [CashRegisterController::class, 'getOrder'])->name('api.pos.getorder');
+        Route::post('/handlepayment', [CashRegisterController::class, 'handlePayment'])->name('api.pos.handlepayment');
 
     });
 
