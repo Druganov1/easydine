@@ -11,17 +11,29 @@ class KitchenController extends Controller
 {
     public function index()
     {
-        $orders = Order::with(['orderItems.menuItem'])->get();
-        return Inertia::render('Kitchen/KitchenDashboard', [
-            'orders' => $orders
-        ]);
+        $activeOrders = Order::with(['orderItems.menuItem'])
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->get();
+        
+        $completedOrders = Order::with(['orderItems.menuItem'])
+            ->where('status', 'completed')
+            ->orderBy('finished_at', 'desc')
+            ->take(20)  // Limit to last 20 completed orders, adjust as needed
+            ->get();
 
+        return Inertia::render('Kitchen/KitchenDashboard', [
+            'orders' => $activeOrders,
+            'completedOrders' => $completedOrders
+        ]);
     }
 
     public function startOrder(Request $request)
     {
         $order = Order::findOrFail($request->order_id);
-        $order->update(['started_at' => now()]);
+        $order->update([
+            'started_at' => now(),
+            'status' => 'in_progress'
+        ]);
         return response()->json([
             'message' => 'Order started',
             'time' => now()
@@ -31,10 +43,16 @@ class KitchenController extends Controller
     public function finishOrder(Request $request)
     {
         $order = Order::findOrFail($request->order_id);
-        $order->update(['finished_at' => now()]);
+        $finishedAt = now();
+        
+        $order->update([
+            'finished_at' => $finishedAt,
+            'status' => 'completed'
+        ]);
+        
         return response()->json([
             'message' => 'Order finished',
-            'time' => now()
+            'time' => $finishedAt->toISOString()
         ], 201);
     }
 }

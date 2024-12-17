@@ -7,8 +7,7 @@ const newOrderSound = new Audio('/assets/audio/new_order.mp3');
 export default function KitchenDashboard() {
     const { props } = usePage();
     const [orders, setOrders] = useState(props.orders || []);
-    const [startedOrderIds, setStartedOrderIds] = useState([]);
-    const [completedOrders, setCompletedOrders] = useState([]); // Array voor afgeronde bestellingen
+    const [completedOrders, setCompletedOrders] = useState(props.completedOrders || []);
 
     const isFoodItem = (category) => {
         return category < 4 || category === 8;
@@ -53,6 +52,10 @@ export default function KitchenDashboard() {
     }, []);
 
     const formatTime = (ms) => {
+        if (!ms || isNaN(ms)) {
+            return '00:00:00';
+        }
+        
         const hours = Math.floor(ms / 3600000);
         const minutes = Math.floor((ms % 3600000) / 60000);
         const seconds = Math.floor((ms % 60000) / 1000);
@@ -60,6 +63,7 @@ export default function KitchenDashboard() {
         const hh = String(hours).padStart(2, '0');
         const mm = String(minutes).padStart(2, '0');
         const ss = String(seconds).padStart(2, '0');
+        
         return `${hh}:${mm}:${ss}`;
     };
 
@@ -73,19 +77,12 @@ export default function KitchenDashboard() {
     });
 
     const pendingOrders = filteredOrders.filter((order) => {
-        const isStarted = startedOrderIds.includes(order.id);
-        const isCompleted = completedOrders.find((c) => c.id === order.id);
-        return !isStarted && !isCompleted;
+        return order.status === 'pending';
     });
 
     const activeOrders = filteredOrders.filter((order) => {
-        const isStarted = startedOrderIds.includes(order.id);
-        const isCompleted = completedOrders.find((c) => c.id === order.id);
-        return isStarted && !isCompleted;
+        return order.status === 'in_progress';
     });
-
-    // Afronding is nu in completedOrders
-    // completedOrders array bevat een object met { ...order, finalElapsedMs: <tijd bij afronden> }
 
     const handleStartOrder = (orderId) => {
         axios
@@ -93,7 +90,13 @@ export default function KitchenDashboard() {
                 order_id: orderId,
             })
             .then((response) => {
-                setStartedOrderIds((prev) => [...prev, orderId]);
+                setOrders((prevOrders) =>
+                    prevOrders.map((order) =>
+                        order.id === orderId
+                            ? { ...order, status: 'in_progress' }
+                            : order
+                    )
+                );
             })
             .catch((error) => {
                 console.error('Error submitting order:', error);
@@ -101,19 +104,24 @@ export default function KitchenDashboard() {
     };
 
     const handleCompleteOrder = (order) => {
-        const orderTime = new Date(order.created_at).getTime();
-        const elapsed = currentTime - orderTime;
-        // Voeg order toe aan completedOrders met finalElapsedMs
-
         axios
-            .post(route('api.orders.finish'), {
+            .post(route('api.orders.finish-order'), {
                 order_id: order.id,
             })
             .then((response) => {
-                setCompletedOrders((prev) => [
-                    ...prev,
-                    { ...order, finalElapsedMs: elapsed },
-                ]);
+                // Remove from active orders
+                setOrders((prevOrders) =>
+                    prevOrders.filter((o) => o.id !== order.id)
+                );
+                
+                // Add to completed orders with a flag indicating it was just completed
+                const completedOrder = {
+                    ...order,
+                    status: 'completed',
+                    finished_at: new Date().toISOString(),
+                    justCompleted: true  // Add this flag for newly completed orders
+                };
+                setCompletedOrders((prev) => [completedOrder, ...prev]);
             })
             .catch((error) => {
                 console.error('Error submitting order:', error);
@@ -133,15 +141,13 @@ export default function KitchenDashboard() {
                 {ordersToRender.map((order) => {
                     let timeString;
                     if (completed) {
-                        // Voor afgeronde bestellingen halen we de finalElapsedMs op
-                        const completedOrder = completedOrders.find(
-                            (c) => c.id === order.id,
-                        );
-                        timeString = completedOrder
-                            ? formatTime(completedOrder.finalElapsedMs)
-                            : '00:00:00';
+                        const startTime = new Date(order.created_at).getTime();
+                        const finishTime = new Date(order.finished_at).getTime();
+                        // Only add an hour if the order was loaded from props (has no justCompleted flag)
+                        const adjustment = order.justCompleted ? 0 : 3600000;
+                        const totalTime = (finishTime - startTime) + adjustment;
+                        timeString = formatTime(totalTime);
                     } else {
-                        // Voor pending en active berekenen we de tijd op basis van currentTime
                         const orderTime = new Date(order.created_at).getTime();
                         const elapsed = currentTime - orderTime;
                         timeString = formatTime(elapsed);
@@ -152,7 +158,6 @@ export default function KitchenDashboard() {
                     );
 
                     const containerClasses = `relative rounded-lg p-4 text-gray-800 shadow-md dark:text-gray-200 ${
-                        // Geen knipperen voor afgeronde bestellingen
                         !completed && isLate(order)
                             ? 'animate-pulse bg-red-500/50'
                             : 'bg-gray-700'
@@ -160,7 +165,6 @@ export default function KitchenDashboard() {
 
                     return (
                         <li key={order.id} className={containerClasses}>
-                            {/* Timer rechtsboven */}
                             <div className="absolute right-2 top-2 rounded bg-gray-900 px-2 py-1 text-sm text-white">
                                 {timeString}
                             </div>
@@ -257,14 +261,6 @@ export default function KitchenDashboard() {
         );
     };
 
-    // Afgeronde bestellingen zijn orders die in completedOrders staan
-    const completedViewOrders = completedOrders.map((co) => {
-        // co bevat finalElapsedMs al, maar we moeten zorgen dat
-        // we een order hebben met dezelfde properties als de originele
-        // co is al een kopie van order met finalElapsedMs, dus die kunnen we direct gebruiken
-        return co;
-    });
-
     return (
         <AuthenticatedLayout
             header={
@@ -312,10 +308,10 @@ export default function KitchenDashboard() {
                         <h3 className="mb-4 text-lg font-semibold">
                             Afgeronde Bestellingen
                         </h3>
-                        {completedViewOrders.length === 0 ? (
+                        {completedOrders.length === 0 ? (
                             <p>Geen afgeronde bestellingen</p>
                         ) : (
-                            renderOrders(completedViewOrders, {
+                            renderOrders(completedOrders, {
                                 completed: true,
                             })
                         )}
