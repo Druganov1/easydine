@@ -10,6 +10,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CashRegisterController;
+use App\Http\Controllers\BarController;
 
 Route::get('/', function () {
     return Inertia::render('Home');
@@ -24,7 +25,9 @@ Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-
+Route::prefix('bar')->middleware(['auth', 'verified', 'role:bartenders|management'])->group(function () {
+    Route::get('/', [BarController::class, 'index'])->name('bar');
+});
 
 Route::prefix('customer')->middleware(['auth', 'verified'])->group(function () {
     Route::get('/points', [CustomerController::class, 'points'])->name('customer.points');
@@ -94,6 +97,13 @@ Route::prefix('api')->group(function () {
         })->name('api.reservations.update');
 
         Route::get('/timeslots', [ReservationController::class, 'timeslots'])->name('api.reservations.timeslots');
+    });
+
+    Route::prefix('api')->group(function () {
+        Route::prefix('bar')->middleware(['auth', 'verified'])->group(function () {
+            Route::post('/start-order', [BarController::class, 'startOrder'])->name('api.bar.start-order');
+            Route::post('/finish-order', [BarController::class, 'finishOrder'])->name('api.bar.finish-order');
+        });
     });
 
 });

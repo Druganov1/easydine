@@ -43,16 +43,16 @@ export default function AppSidebar() {
                             )}
                             {checkRole('kitchenStaff') && (
                                 <SideBarNavButton
-                                    name="Bestellingen"
+                                    name="Kitchen Bestellingen"
                                     icon="lets-icons:order"
                                     href={route('kitchen')}
                                 />
                             )}
                             {checkRole('bartenders') && (
                                 <SideBarNavButton
-                                    name="Bartender Orders"
+                                    name="Bartender Bestellingen"
                                     icon="lets-icons:bartender"
-                                    href="#"
+                                    href={route('bar')}
                                 />
                             )}
                             {checkRole('management') && (
@@ -64,7 +64,7 @@ export default function AppSidebar() {
                             )}
                             {checkRole('servers') && (
                                 <SideBarNavButton
-                                    name="Bestellingen"
+                                    name="Servers Bestellingen"
                                     icon="lets-icons:order"
                                     href={route('servers.orders')}
                                 />
@@ -141,7 +141,7 @@ export default function AppSidebar() {
                                 <SideBarNavButton
                                     name="Bartender Orders"
                                     icon="lets-icons:bartender"
-                                    href="#"
+                                    href={route('bar')}
                                 />
                             )}
                             {checkRole('management') && (
