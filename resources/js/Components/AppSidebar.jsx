@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { usePage, Link } from '@inertiajs/react';
 import SideBarNavButton from './SideBarNavButton';
 
 export default function AppSidebar() {
@@ -49,11 +49,18 @@ export default function AppSidebar() {
                                 />
                             )}
                             {checkRole('bartenders') && (
-                                <SideBarNavButton
-                                    name="Bartender Bestellingen"
-                                    icon="lets-icons:bartender"
-                                    href={route('bar')}
-                                />
+                                <>
+                                    <SideBarNavButton
+                                        name="Bartender Bestellingen"
+                                        icon="lets-icons:bartender"
+                                        href={route('bar')}
+                                    />
+                                    <SideBarNavButton
+                                        name="Voorraad Drank"
+                                        icon="lets-icons:inventory"
+                                        href={route('bar.inventory')}
+                                    />
+                                </>
                             )}
                             {checkRole('management') && (
                                 <SideBarNavButton
@@ -138,11 +145,18 @@ export default function AppSidebar() {
                                 </>
                             )}
                             {checkRole('bartenders') && (
-                                <SideBarNavButton
-                                    name="Bartender Orders"
-                                    icon="lets-icons:bartender"
-                                    href={route('bar')}
-                                />
+                                <>
+                                    <SideBarNavButton
+                                        name="Bartender Orders"
+                                        icon="lets-icons:bartender"
+                                        href={route('bar')}
+                                    />
+                                    <SideBarNavButton
+                                        name="Voorraad Drank"
+                                        icon="lets-icons:inventory"
+                                        href={route('bar.inventory')}
+                                    />
+                                </>
                             )}
                             {checkRole('management') && (
                                 <SideBarNavButton

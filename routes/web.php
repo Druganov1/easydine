@@ -27,6 +27,7 @@ Route::get('/dashboard', function () {
 
 Route::prefix('bar')->middleware(['auth', 'verified', 'role:bartenders|management'])->group(function () {
     Route::get('/', [BarController::class, 'index'])->name('bar');
+    Route::get('/inventory', [BarController::class, 'inventory'])->name('bar.inventory');
 });
 
 Route::prefix('customer')->middleware(['auth', 'verified'])->group(function () {
@@ -114,5 +115,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
 });
+
+Route::post('/bar/inventory/update', [BarController::class, 'updateInventory'])->name('bar.inventory.update');
 
 require __DIR__.'/auth.php';
