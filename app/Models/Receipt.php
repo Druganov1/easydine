@@ -11,7 +11,7 @@ class Receipt extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['employee_id', 'table_id', 'total_price', 'payment_type', 'paid_at', 'member_id'];
+    protected $fillable = ['employee_id', 'table_id', 'total_price', 'payment_type', 'paid_at', 'member_id', 'guest_count'];
 
 
 

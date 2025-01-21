@@ -11,6 +11,7 @@ use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\BarController;
+use App\Http\Controllers\ManagementController;
 
 Route::get('/', function () {
     return Inertia::render('Home');
@@ -59,7 +60,9 @@ Route::prefix('servers')->middleware(['auth', 'verified', 'role:servers|manageme
 });
 
 
-
+Route::prefix('admin')->middleware(['auth', 'verified', 'role:management'])->group(function () {
+    Route::get('/dashboard', [ManagementController::class, 'index'])->name('management.dashboard');
+});
 
 
 

@@ -34,6 +34,7 @@ class DiningController extends Controller
             'orderDetails' => 'required|array',
             'orderDetails.*.itemId' => 'required|integer|exists:menu_items,id',
             'orderDetails.*.quantity' => 'required|integer|min:1',
+            'guestCount' => 'required|integer|min:1',
         ]);
 
         $receipt = Receipt::where('table_id', $request->tableNumber)
@@ -46,11 +47,18 @@ class DiningController extends Controller
                 'table_id' => $request->tableNumber,
                 'member_id' => $request->memberId ?? null,
                 'total_price' => $request->price,
+                'guest_count' => $request->guestCount,
             ]);
         } else {
-            $receipt->update([
+            $updateData = [
                 'total_price' => $receipt->total_price + $request->price,
-            ]);
+            ];
+
+            if ($receipt->guest_count != $request->guestCount) {
+                $updateData['guest_count'] = $request->guestCount;
+            }
+
+            $receipt->update($updateData);
         }
 
 
