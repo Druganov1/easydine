@@ -41,7 +41,14 @@ export default function ReservationWidget() {
     };
 
     const placeReservation = () => {
-        axios.post(route('api.reservations.create'), reservationDetails);
+        axios
+            .post(route('api.reservations.create'), reservationDetails)
+            .then((response) => {
+                setStep(3);
+            })
+            .catch((error) => {
+                console.error('Error placing reservation:', error);
+            });
     };
 
     const handleNextStep = () => {
@@ -385,6 +392,24 @@ export default function ReservationWidget() {
                             Book now
                         </button>
                     </div>
+                </div>
+            )}
+
+            {step === 3 && (
+                <div className="flex flex-col items-center space-y-4 p-4">
+                    <h3 className="text-xl font-bold">
+                        Your reservation has been placed
+                    </h3>
+                    <p>
+                        You will recieve a confirmation of your reservation by
+                        email.
+                    </p>
+                    <button
+                        onClick={() => setStep(0)}
+                        className="rounded-md bg-[#b66d33] px-4 py-2 text-white hover:bg-[#9a5728]"
+                    >
+                        Close
+                    </button>
                 </div>
             )}
         </div>
