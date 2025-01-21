@@ -11,22 +11,24 @@ export default function NewOrder() {
     const [memberId, setMemberId] = useState('');
     const [showMemberIdPrompt, setShowMemberIdPrompt] = useState(true);
     const [showMemberIdInput, setShowMemberIdInput] = useState(false);
+    const [guestCount, setGuestCount] = useState(1);
     const [points, setPoints] = useState(0);
     const [currentCategory, setCurrentCategory] = useState(1);
     const [remarks, setRemarks] = useState('');
     const [errors, setError] = useState({
         memberId: '',
         tableNumber: '',
+        guestCount: '',
     });
     const [quantities, setQuantities] = useState({});
     const [price, setPrice] = useState(0);
     const [countdown, setCountdown] = useState(5);
 
     useEffect(() => {
-        if (step === 2) {
+        if (step === 3) {
             checkExistingReceipt();
         }
-        if (step === 5) {
+        if (step === 6) {
             const timer = setInterval(() => {
                 setCountdown((prev) => {
                     if (prev === 1) {
@@ -77,7 +79,7 @@ export default function NewOrder() {
 
     const handleNext = () => {
         let incrementStep = 1;
-        if (step === 2) {
+        if (step === 3) {
             showMemberIdPrompt ? (incrementStep = 1) : (incrementStep = 2);
         }
         setStep((prev) => prev + incrementStep);
@@ -121,7 +123,7 @@ export default function NewOrder() {
 
     const handlePrev = () => {
         let decrementStep = 1;
-        if (step === 4) {
+        if (step === 5) {
             showMemberIdPrompt ? (decrementStep = 1) : (decrementStep = 2);
         }
         setStep((prev) => prev - decrementStep);
@@ -161,9 +163,10 @@ export default function NewOrder() {
                 price,
                 memberId,
                 remarks,
+                guestCount,
             })
             .then((response) => {
-                setStep(5);
+                setStep(6);
             })
             .catch((error) => {
                 console.error('Error submitting order:', error);
@@ -183,7 +186,7 @@ export default function NewOrder() {
         <AuthenticatedLayout>
             <div className="container mx-auto p-4">
                 <h2 className="mb-4 text-2xl font-bold">Nieuwe bestelling</h2>
-                {step > 1 && step != 5 && (
+                {step > 1 && step != 6 && (
                     <button
                         className="my-2 rounded-lg bg-black px-2 py-1 text-center text-white transition-all hover:px-4"
                         onClick={handlePrev}
@@ -219,6 +222,33 @@ export default function NewOrder() {
                 )}
 
                 {step === 2 && (
+                    <div>
+                        <h3 className="mb-4 text-xl font-semibold">
+                            Hoeveel gasten zijn er?
+                        </h3>
+                        <div className="mb-4">
+                            <input
+                                type="number"
+                                min="1"
+                                value={guestCount}
+                                onChange={(e) => setGuestCount(e.target.value)}
+                                placeholder="Aantal gasten"
+                                className="w-full rounded-md border border-gray-300 p-2"
+                                required
+                            />
+                            <InputError message={errors.guestCount} />
+                        </div>
+                        <button
+                            onClick={handleNext}
+                            disabled={!guestCount}
+                            className={`rounded-md bg-blue-500 px-4 py-2 text-white ${!guestCount ? 'cursor-not-allowed opacity-50' : ''}`}
+                        >
+                            Volgende
+                        </button>
+                    </div>
+                )}
+
+                {step === 3 && (
                     <div className="flex flex-col">
                         <div className="inline-flex self-center rounded-lg shadow-sm">
                             {menuCategories.map((category) => (
@@ -322,7 +352,7 @@ export default function NewOrder() {
                     </div>
                 )}
 
-                {step === 3 && (
+                {step === 4 && (
                     <div>
                         <h3 className="mb-4 text-xl font-semibold">
                             Heeft de klant een lidmaatschapsnummer?
@@ -371,7 +401,7 @@ export default function NewOrder() {
                     </div>
                 )}
 
-                {step === 4 && (
+                {step === 5 && (
                     <div>
                         <h3 className="mb-4 text-xl font-semibold">
                             Bestellingsoverzicht
@@ -448,7 +478,7 @@ export default function NewOrder() {
                     </div>
                 )}
 
-                {step === 5 && (
+                {step === 6 && (
                     <div>
                         <h3 className="mb-4 text-xl font-semibold">
                             Bestelling is geplaatst 🎉

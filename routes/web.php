@@ -62,6 +62,9 @@ Route::prefix('servers')->middleware(['auth', 'verified', 'role:servers|manageme
 
 Route::prefix('admin')->middleware(['auth', 'verified', 'role:management'])->group(function () {
     Route::get('/dashboard', [ManagementController::class, 'index'])->name('management.dashboard');
+    Route::get('/sales-report', [ManagementController::class, 'generateSalesReport'])->name('management.sales-report');
+    Route::get('/menu/edit', [MenucardController::class, 'edit'])->name('management.menu.edit');
+    Route::post('/menu/edit', [MenucardController::class, 'update'])->name('management.menu.update');
 });
 
 
@@ -117,6 +120,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::post('/menu/categories', [MenucardController::class, 'storeCategory'])->name('menu.categories.store');
+    Route::delete('/menu/categories/{category}', [MenucardController::class, 'destroyCategory'])->name('menu.categories.destroy');
+    Route::post('/menu/items', [MenucardController::class, 'storeMenuItem'])->name('menu.items.store');
+    Route::delete('/menu/items/{item}', [MenucardController::class, 'destroyMenuItem'])->name('menu.items.destroy');
+    Route::post('/menu/categories/{category}', [MenucardController::class, 'updateCategory'])->name('menu.categories.update');
+    Route::post('/menu/items/{item}', [MenucardController::class, 'updateMenuItem'])->name('menu.items.update');
 });
 
 Route::post('/bar/inventory/update', [BarController::class, 'updateInventory'])->name('bar.inventory.update');

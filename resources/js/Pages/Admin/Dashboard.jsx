@@ -27,10 +27,22 @@ export default function Dashboard() {
         );
     };
 
+    const generateSalesReport = () => {
+        window.open(route('management.sales-report', { timeframe }), '_blank');
+    };
+
     return (
         <AuthenticatedLayout>
             <div className="container mx-auto p-4">
-                <h2 className="mb-4 text-2xl font-bold">Overzicht Dashboard</h2>
+                <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-2xl font-bold">Overzicht Dashboard</h2>
+                    <button
+                        onClick={generateSalesReport}
+                        className="rounded-lg bg-[#b66d33] px-4 py-2 text-white transition-colors duration-200 hover:bg-[#8f5628]"
+                    >
+                        Omzetrapport genereren
+                    </button>
+                </div>
 
                 {/* Timeframe Filter */}
                 <div className="mb-6">

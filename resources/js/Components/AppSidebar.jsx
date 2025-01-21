@@ -1,4 +1,4 @@
-import { usePage, Link } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import SideBarNavButton from './SideBarNavButton';
 
 export default function AppSidebar() {
@@ -159,11 +159,18 @@ export default function AppSidebar() {
                                 </>
                             )}
                             {checkRole('management') && (
-                                <SideBarNavButton
-                                    name="Management"
-                                    icon="lets-icons:management"
-                                    href="#"
-                                />
+                                <>
+                                    <SideBarNavButton
+                                        name="Overzicht"
+                                        icon="mdi:user"
+                                        href={route('management.dashboard')}
+                                    />
+                                    <SideBarNavButton
+                                        name="Menukaart"
+                                        icon="ic:outline-menu-book"
+                                        href={route('management.dashboard')}
+                                    />
+                                </>
                             )}
                             {checkRole('servers') && (
                                 <>
